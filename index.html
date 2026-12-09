@@ -1086,13 +1086,22 @@
     });
 
     // 2. Gallery Carousel
-    const galleryImages = ['gallery1.jpg', 'gallery2.jpg', 'gallery3.jpg', 'gallery4.jpg', 'gallery5.jpg'];
+   // 2. Gallery Carousel with Auto-Slide
+    const galleryImages = [
+      'gallery1.jpg',
+      'gallery2.jpg',
+      'gallery3.jpg',
+      'gallery4.jpg',
+      'gallery5.jpg'
+    ];
     let currentIndex = 0;
+    let autoSlideTimer = null;
 
     const imgPrev = document.getElementById('gallery-prev');
     const imgCurr = document.getElementById('gallery-current');
     const imgNext = document.getElementById('gallery-next');
     const dots = Array.from(document.querySelectorAll('.gallery-dot'));
+    const gallerySection = document.querySelector('.gallery-section');
 
     function renderGallery(index) {
       currentIndex = (index + galleryImages.length) % galleryImages.length;
@@ -1106,10 +1115,40 @@
       dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIndex));
     }
 
-    imgCurr.addEventListener('click', () => renderGallery(currentIndex + 1));
-    dots.forEach((dot) => {
-      dot.addEventListener('click', () => renderGallery(Number(dot.dataset.index)));
+    function startAutoSlide() {
+      stopAutoSlide();
+      autoSlideTimer = setInterval(() => {
+        renderGallery(currentIndex + 1);
+      }, 3000); // يقلب كل 3 ثوانٍ (3000 مللي ثانية)
+    }
+
+    function stopAutoSlide() {
+      if (autoSlideTimer) {
+        clearInterval(autoSlideTimer);
+        autoSlideTimer = null;
+      }
+    }
+
+    imgCurr.addEventListener('click', () => {
+      renderGallery(currentIndex + 1);
+      startAutoSlide();
     });
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        renderGallery(Number(dot.dataset.index));
+        startAutoSlide();
+      });
+    });
+
+    // إيقاف التقليب التلقائي أثناء التفاعل واستئنافه بعده
+    gallerySection.addEventListener('mouseenter', stopAutoSlide);
+    gallerySection.addEventListener('mouseleave', startAutoSlide);
+    gallerySection.addEventListener('touchstart', stopAutoSlide, { passive: true });
+    gallerySection.addEventListener('touchend', startAutoSlide);
+
+    renderGallery(0);
+    startAutoSlide();
 
     // 3. Countdown to December 11, 2026 at 8:00 PM (20:00:00)
     const targetDate = new Date(2026, 11, 11, 20, 0, 0).getTime();
